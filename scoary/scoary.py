@@ -115,6 +115,8 @@ def scoary(
         outdir=outdir,
         limit_traits=limit_traits
     )
+    # pandas makes a deep copy of attrs whenever a column is accessed -> very slow if there is info about many traits
+    binarization_info = traits_df.attrs.pop('binarization_info')
 
     # dynamically set recursion limit, should work for ~ 13'000 isolates
     _recursion_limit = max(1000, 100 + len(traits_df.index) ** 2)
@@ -183,6 +185,7 @@ def scoary(
         'gene_info_df': gene_info,
         'numeric_df': numeric_df,
         'traits_df': traits_df,
+        'binarization_info': binarization_info,
         'trait_info_df': trait_info,
         'duplicates': duplicates,
         'tree': tree,
@@ -274,9 +277,12 @@ def scoary(
         return
     del trait_to_result
 
+    # The order of trait_to_result is random, and it affects the dendrogram if distances are tied. For reproducible results,
+    # restore the original order and use a stable sorting algorithm.
+    summary_df = summary_df.loc[[trait for trait in traits if trait in summary_df.index]]
     summary_df = summary_df.sort_values(
         by='best_fq*ep' if 'best_fq*ep' in summary_df.columns else 'best_fisher_q',
-        ascending=False
+        ascending=False, kind='stable'
     )
 
     create_final_overview(summary_df, ns.traits_df, ns.numeric_df, ns.outdir, ns.trait_info_df, isolate_info,

@@ -294,6 +294,7 @@ class AnalyzeTraitNamespace(AbstractNamespace):
     gene_info_df: pd.DataFrame | None
     numeric_df: pd.DataFrame
     traits_df: pd.DataFrame
+    binarization_info: dict | str  # str: traits were already binary
     trait_info_df: pd.DataFrame | None
     duplicates: pd.DataFrame
     tree: object  #: ScoaryTree

@@ -214,7 +214,7 @@ def save_result_df(trait: str, ns: AnalyzeTraitNamespace, result_df: pd.DataFram
 
     result_df.to_csv(f'{ns.outdir}/traits/{trait}/result.tsv', sep='\t', index=False)
 
-    binarization_info = ns.traits_df.attrs['binarization_info']
+    binarization_info = ns.binarization_info
     if type(binarization_info) is str:
         binarization_info = defaultdict(lambda: 'none')
 
