@@ -52,16 +52,6 @@ class ScoaryTree:
         else:
             return self.left.labels() + self.right.labels()
 
-    def uniquify(self, label_to_trait: {str: bool}):
-        def uniquify(tree: ScoaryTree) -> str:
-            if tree.is_leaf:
-                return '1' if label_to_trait[tree.label] else '0'
-            else:
-                l, r = uniquify(tree.left), uniquify(tree.right)
-                return f'({l}{r})' if l < r else f'({r}{l})'
-
-        return uniquify(self)
-
     def copy(self):
         def copy(tree: ScoaryTree) -> ScoaryTree:
             if tree.is_leaf:

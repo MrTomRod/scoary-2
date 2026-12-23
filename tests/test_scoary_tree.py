@@ -61,13 +61,6 @@ def test_rename():
     assert tree.labels() == ['A', 'B', 'C', 'D', 'E'], 'renaming must not modify the original tree'
 
 
-def test_uniquify_is_order_independent():
-    traits = {'A': True, 'B': False, 'C': True, 'D': False, 'E': True}
-    t1 = ScoaryTree.from_list([['A', 'B'], ['C', ['D', 'E']]])
-    t2 = ScoaryTree.from_list([[['E', 'D'], 'C'], ['B', 'A']])
-    assert t1.uniquify(traits) == t2.uniquify(traits)
-
-
 def test_from_presence_absence_groups_identical_isolates():
     # A/B and C/D have identical gene content, E is an outlier
     genes = pd.DataFrame({

@@ -13,7 +13,6 @@ RUN uv pip install --system /tmp/scoary/scoary_2-$SCOARY_VERSION-py3-none-any.wh
 
 # set these environment variables to directories where non-root is allowed to write
 ENV NUMBA_CACHE_DIR=/tmp/NUMBA_CACHE_DIR
-ENV CONFINT_DB=/tmp/CONFINT_DB
 ENV MPLCONFIGDIR=/tmp/MPLCONFIGDIR
 
 WORKDIR /data
