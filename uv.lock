@@ -354,16 +354,18 @@ wheels = [
 
 [[package]]
 name = "mgwas-data-exploration-app"
-version = "0.1.1"
+version = "0.2.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
+    { name = "fire" },
     { name = "matplotlib" },
     { name = "pandas" },
+    { name = "scikit-learn" },
     { name = "scipy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/17/d3/a72fe199446bd9d071e3ac957570d7bbc9123b762501301ff3dd9ae626bd/mgwas_data_exploration_app-0.1.1.tar.gz", hash = "sha256:968a9dcdab8686dd40179ac96b2c7007ae626fc150d98d91a5474828f4a730ae", size = 27167, upload-time = "2023-12-07T15:28:14.772Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ec/5e/eb2134f5247dc25cb43ce451deb7ca870af97904ea52735d2ae20fc4b013/mgwas_data_exploration_app-0.2.1.tar.gz", hash = "sha256:3b59ea398783ddd38554a938d12e799ca4464eca612ecb69062c46a4560728fc", size = 54921, upload-time = "2026-12-23T02:06:04.139Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6c/c2/a414b5860bd4909a7a450ac1377dfc7a1861223cc2683095090dffd872b9/mgwas_data_exploration_app-0.1.1-py3-none-any.whl", hash = "sha256:8a72a972e928f00193e0b689639c67a6fee9df69280cea2b900d1415e1ba17d9", size = 30457, upload-time = "2023-12-07T15:28:12.92Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/e1/d2c171785235e7cd3ba5cd8d25658b2d62ef887f782e52e4d3db977f1c0c/mgwas_data_exploration_app-0.2.1-py3-none-any.whl", hash = "sha256:44a166790f0e36b57ff7d81e8d107fa28493a5fb24eeb27d9ed2ce689138ca92", size = 60052, upload-time = "2026-12-23T02:06:02.581Z" },
 ]
 
 [[package]]
@@ -715,7 +717,7 @@ wheels = [
 
 [[package]]
 name = "scoary-2"
-version = "0.0.16"
+version = "0.0.17"
 source = { editable = "." }
 dependencies = [
     { name = "fast-fisher" },
@@ -739,7 +741,7 @@ requires-dist = [
     { name = "fast-fisher", specifier = ">=0.0.5" },
     { name = "fire", specifier = ">=0.7" },
     { name = "matplotlib", specifier = ">=3.10" },
-    { name = "mgwas-data-exploration-app", specifier = ">=0.1.1" },
+    { name = "mgwas-data-exploration-app", specifier = ">=0.2.1" },
     { name = "numba", specifier = ">=0.62" },
     { name = "pandas", specifier = ">=3,<4" },
     { name = "scikit-learn", specifier = ">=1.7" },

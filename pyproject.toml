@@ -1,6 +1,6 @@
 [project]
 name = "scoary-2"
-version = "0.0.16"
+version = "0.0.17"
 description = "Scoary2: Associate genes with traits!"
 authors = [{ name = "MrTomRod", email = "roder.thomas@gmail.com" }]
 readme = "README.md"
@@ -16,7 +16,7 @@ dependencies = [
     "matplotlib>=3.10",
     "statsmodels>=0.14.5",
     "fire>=0.7",
-    "mgwas-data-exploration-app>=0.1.1",
+    "mgwas-data-exploration-app>=0.2.1",
 ]
 
 [project.scripts]
