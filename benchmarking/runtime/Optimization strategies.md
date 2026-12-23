@@ -1,5 +1,11 @@
 # Comparing different optimization strategies
 
+> **Note:** This document has two parts. [Part 1](#part-1-strategies-at-the-time-of-publication) describes Scoary2 as
+> published (up to version 0.0.16). [Part 2](#part-2-changes-after-publication) describes changes that were made **after
+> publication**. They are not part of the published benchmarks, and the cache recommended in part 1 no longer exists.
+
+# Part 1: Strategies at the time of publication
+
 I also tried original [Scoary's optimization](https://github.com/AdmiralenOla/Scoary/blob/b713e10fc1968488132f62652c6dba35636ca3e6/scoary/methods.py#L1360-L1363)
 (breaking the permutations) instead of my approach, caching confidence intervals.
 
@@ -23,11 +29,12 @@ I also tried original [Scoary's optimization](https://github.com/AdmiralenOla/Sc
 
 ## Summary
 
-My caching optimization appears to be better.
+My caching optimization appears to be better. (No longer true after the changes in part 2.)
 
 ## Code
 
-The code below replaces the permute_picking function in [permutations.py](/scoary/permutations.py)
+The code below replaces the permute_picking function in
+[permutations.py](https://github.com/MrTomRod/scoary-2/blob/2c69322/scoary/permutations.py) (version 0.0.16)
 
 Note: I have not thoroughly tested this code, so it may contain bugs.
 
@@ -92,3 +99,53 @@ def permute_picking(
 
     return pvals
 ```
+
+# Part 2: Changes after publication
+
+These changes were made in December 2026, after version 0.0.16.
+
+## Results
+
+Dataset and parameters: see [README.md](README.md) (100 traits, 44 isolates, 1000 permutations), but with 1 CPU. The
+steps are cumulative. The timings come from a different setup than those in part 1 and must not be compared with them.
+
+| Step                                                   | Runtime (1 CPU) |
+|--------------------------------------------------------|-----------------|
+| Version 0.0.16, empty cache                            | 25.5 sec        |
+| 1) New pair picking kernel                             | 8.4 sec         |
+| 2) Faster shuffling                                    | 4.6 sec         |
+| 3) No cache, reuse permutations and p-values per trait | 2.5 sec         |
+
+With 8 CPUs, the final version takes 5.2 sec: on a dataset this small, starting the processes takes longer than the
+calculation.
+
+## What changed
+
+**1) New pair picking kernel** ([picking.py](/scoary/picking.py)): The number of contrasting pairs and the number of
+supporting (or opposing) pairs are packed into one 32-bit integer. Combining two branches then only requires additions
+and maxima, which the CPU can calculate for many traits at once (SIMD). A Rust version of this kernel was equally fast
+in the full pipeline, so Scoary2 still uses Numba.
+
+**2) Faster shuffling** ([permutations.py](/scoary/permutations.py)): All permutations are shuffled with one call to
+`numpy.random.Generator.permuted` instead of one call to `numpy.random.permutation` per permutation.
+
+**3) No more cache:** The confidence interval cache was removed. Instead, within each trait, the permutations are created
+only once per direction of association, and genes with the same presence/absence pattern are calculated only once.
+
+## Why the cache was removed
+
+- After steps 1 and 2, it was slower than the alternative: 4.6 sec with an empty cache. Only repeated runs on the same
+  data were slightly faster (2.3 sec).
+- 96 % of the cache hits were genes with the same pattern in the same trait, which do not require a cache.
+- It gets less useful with more isolates, because identical patterns become rarer: 82 % of genes were cache hits with
+  12 isolates, 50 % with 44 isolates (random subsets of this dataset). Calculating the cache key also takes longer.
+- It made results irreproducible: the empirical p-values depended on which trait was processed first, and `random_state`
+  was not part of the cache key.
+
+## Effect on results
+
+- **Bug fix:** The numbers of supporting and opposing pairs were sometimes too high, because pairings that do not reach the
+  maximum number of contrasting pairs were counted, too. Scoary 1 has the same bug. In the tetracycline test dataset, 18
+  of 337 genes are affected. In the dataset used here, only empirical p-values changed.
+- Empirical p-values also change slightly because the permutations are drawn differently.
+- With a fixed `random_state`, results no longer depend on the number of CPUs or the order of traits.
