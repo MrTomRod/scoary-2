@@ -1,6 +1,6 @@
 import pandas as pd
 import pytest
-from scipy.stats import fisher_exact
+from scipy.stats import binomtest, fisher_exact
 
 from scoary.analyze_trait import init_result_df, create_test_df, add_odds_ratio, multiple_testing_correction, \
     pair_picking
@@ -80,6 +80,17 @@ def test_multiple_testing_correction_bonferroni():
     assert out['p'].tolist() == [0.001, 0.01]
 
 
+# Scoary 1 overestimates supporting/opposing pairs for these genes: it also counts pairings that do not reach the maximum
+# number of contrasting pairs. Correct (contrasting, supporting, opposing), verified by enumerating all possible pairings:
+SCOARY_1_WRONG_PAIRS = {
+    'gene_4006': (22, 18, 5), 'gene_6167': (18, 7, 14), 'gene_7756': (17, 7, 14), 'gene_7700': (21, 7, 16),
+    'gene_8645': (17, 9, 12), 'gene_8605': (22, 20, 4), 'gene_3723': (21, 14, 10), 'gene_6300': (20, 14, 6),
+    'gene_4005': (18, 8, 12), 'gene_4048': (20, 4, 16), 'gene_3490': (16, 8, 12), 'gene_8922': (22, 8, 15),
+    'gene_6676': (18, 6, 15), 'gene_7178': (21, 14, 10), 'gene_4604': (19, 14, 7), 'gene_4541': (15, 9, 10),
+    'gene_8196': (21, 7, 16), 'gene_6253': (21, 17, 4),
+}
+
+
 def test_tetracycline_matches_scoary_1(tetracycline_genes, tetracycline_traits, tetracycline_tree_list):
     """Regression test: contingency tables, odds ratios and pair picking must match Scoary 1."""
     trait = tetracycline_traits['Tetracycline_resistance']
@@ -105,8 +116,13 @@ def test_tetracycline_matches_scoary_1(tetracycline_genes, tetracycline_traits, 
             exp_sens, exp_spec = 100 - row.Sensitivity, 100 - row.Specificity
         assert new.sensitivity == pytest.approx(exp_sens), row.Gene
         assert new.specificity == pytest.approx(exp_spec), row.Gene
-        assert new.contrasting == row.Max_Pairwise_comparisons, row.Gene
-        assert new.supporting == row.Max_supporting_pairs, row.Gene
-        assert new.opposing == row.Max_opposing_pairs, row.Gene
-        assert new.best == pytest.approx(row.Best_pairwise_comp_p), row.Gene
-        assert new.worst == pytest.approx(row.Worst_pairwise_comp_p), row.Gene
+        if row.Gene in SCOARY_1_WRONG_PAIRS:
+            contrasting, supporting, opposing = SCOARY_1_WRONG_PAIRS[row.Gene]
+            best, worst = sorted(binomtest(k, contrasting).pvalue for k in (supporting, opposing))
+        else:
+            contrasting, supporting, opposing = \
+                row.Max_Pairwise_comparisons, row.Max_supporting_pairs, row.Max_opposing_pairs
+            best, worst = row.Best_pairwise_comp_p, row.Worst_pairwise_comp_p
+        assert (new.contrasting, new.supporting, new.opposing) == (contrasting, supporting, opposing), row.Gene
+        assert new.best == pytest.approx(best), row.Gene
+        assert new.worst == pytest.approx(worst), row.Gene

@@ -2,7 +2,7 @@
 from typing import Any, Callable
 import numpy as np
 import pandas as pd
-from scoary.picking import pick, pick_nonrecursive, pick_single
+from scoary_2_original_picking import pick, pick_nonrecursive, pick_single  # Scoary2 as published
 from scoary.permutations import create_permuted_df, permute_picking
 from scoary.scoary_1_picking import convert_upgma_to_phylotree
 
